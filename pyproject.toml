@@ -1,0 +1,23 @@
+[project]
+name = "grounded-cv-mcp"
+version = "0.1.0"
+description = "An MCP server that lets an AI agent write a CV but not invent facts, and never shows it your contact details."
+readme = "README.md"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE.md"]
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.4,<3", "pydantic>=2.9", "reportlab>=4.2"]
+
+[dependency-groups]
+dev = ["pypdf>=5", "pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 120
+lint.select = ["E", "F", "I", "B", "UP"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grounded_cv"]
