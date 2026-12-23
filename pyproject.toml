@@ -15,7 +15,7 @@ demo = "grounded_cv.demo:main"
 evals = "grounded_cv.evals:main"
 
 [dependency-groups]
-agent = ["anthropic>=2.25,<3"]  # Not needed by the server.
+agent = ["anthropic>=2.25,<3", "opentelemetry-exporter-otlp-proto-http>=1.30", "opentelemetry-sdk>=1.30"]  # Not needed by the server.
 dev = ["pypdf>=5", "pytest>=8", "ruff>=0.8"]
 
 [tool.uv]

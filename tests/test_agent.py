@@ -5,6 +5,10 @@ from types import SimpleNamespace as Obj
 import pytest
 from anthropic.types.beta import BetaMessage
 from mcp.client import Client
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from grounded_cv.agent import NUDGE, REPEATED, Limits, run_agent
 from grounded_cv.server import EXAMPLE, create_server
@@ -101,3 +105,19 @@ def test_bad_calls_come_back_as_errors():
     run, sent = play([("delete_cv", {}), ("check_cv", {"draft": "nonsense"})], [("render_cv", {"draft": GOOD})])
     assert run.outcome == "written"
     assert [r["is_error"] for r in sent[1][-1]["content"]] == [True, True]
+
+
+def test_spans_carry_numbers_and_no_content():
+    memory = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(memory))
+    trace.set_tracer_provider(provider)
+    play([READ], [("check_cv", {"draft": BAD})], [("render_cv", {"draft": GOOD})])
+    spans = memory.get_finished_spans()
+    ours = [s for s in spans if s.instrumentation_scope.name == "grounded_cv.agent"]
+    assert [s.name for s in ours].count("chat fake") == 3
+    assert next(s for s in ours if s.name == "execute_tool check_cv").attributes["grounded_cv.refused"] == 1
+    assert sum(s.attributes.get("gen_ai.usage.output_tokens", 0) for s in ours) == 300
+    everything = "".join(s.to_json() for s in spans)
+    for private in ("Supported 25", "Canal Bistro", "An ad", "Alex Sample"):
+        assert private not in everything
