@@ -1,4 +1,18 @@
-# Grounded CV: an MCP server that won't let an AI agent lie on your CV
+# Grounded CV: rank job ads, sort the CV, and stop the AI agent from lying
+
+**[Try it in your browser](https://timb-logs.github.io/grounded-cv-mcp/)** with your own CV and job ads. Nothing to install, and what you paste stays in the page.
+
+<img src="docs/demo.png" alt="Job ads ranked on the left, the CV sorted for the chosen ad in the middle, what the ad asks on the right" width="860">
+
+| Step | What you see | Where |
+| --- | --- | --- |
+| 1. Score | Each ad gets a score from the CV and your criteria, with the points the CV does not answer | [web page](docs/engine.js) |
+| 2. Sort | The most relevant experience moves up, and each line shows the sentence of the ad it answers | [web page](docs/engine.js) |
+| 3. Write | An AI agent rewrites the lines; every invented fact is refused before the PDF exists | [MCP server](src/grounded_cv/server.py) |
+
+Steps 1 and 2 compare words, with no AI model: free, instant and explainable, but blind to synonyms. This is a public demo. The full product, developed privately, also watches job boards every day and uses an AI agent for the judgement calls.
+
+# The MCP server
 
 Ask an AI agent to tailor your CV and it will happily add a tool you never used, or turn 25 people into 250.
 This server lets the agent write, checks every line against what you actually did, and only then produces the PDF.
@@ -7,7 +21,7 @@ This server lets the agent write, checks every line against what you actually di
 - **No contact details in the model's context.** Your name, email and phone are added on your machine, after the agent is done.
 - **No model inside.** The checks are plain Python: the same draft always gets the same answer, at no cost per call.
 
-## Try it in one minute
+## Run it in one minute
 
 You need [uv](https://docs.astral.sh/uv/). No API key.
 
@@ -121,7 +135,10 @@ Any client that runs local MCP servers takes the same command and variables. Wit
 ```sh
 uv run pytest
 uv run ruff check
+node --test tests/web/*.test.js
 ```
+
+The web page has no build step: open `docs/index.html`.
 
 | File | Role |
 | --- | --- |
@@ -131,6 +148,8 @@ uv run ruff check
 | [`server.py`](src/grounded_cv/server.py) | The three MCP tools |
 | [`render.py`](src/grounded_cv/render.py) | The PDF |
 | [`evals.py`](src/grounded_cv/evals.py) | The planted inventions |
+| [`engine.js`](docs/engine.js) | Scores the ads and sorts the CV |
+| [`app.js`](docs/app.js) | The web page |
 
 Every person, company and contact detail in this repository is fictional. The code was written with AI assistance (Claude).
 
