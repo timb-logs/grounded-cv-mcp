@@ -5,6 +5,8 @@ the server prints its heading from the source, so those facts cannot be altered.
 text, and each one names the fact it rewrites.
 """
 
+from typing import Any, Literal
+
 from pydantic import BaseModel, Field
 
 from grounded_cv.facts import unsupported
@@ -21,6 +23,12 @@ class Bullet(BaseModel):
 class Block(BaseModel):
     entry: str = Field(description="Id of the source entry, such as e1. Its heading is printed as written.")
     bullets: list[Bullet] = Field(default_factory=list)
+
+
+class Requirement(BaseModel):
+    ask: str = Field(description="What the ad asks for, in its own words.")
+    fit: Literal["met", "partly", "missing"]
+    facts: list[str] = Field(default_factory=list, description="Ids of the facts that prove it; none if missing.")
 
 
 class Problem(BaseModel):
@@ -46,6 +54,32 @@ def check(draft: list[Block], source: Source) -> list[Problem]:
         seen.add(block.entry)
         problems += [p for b in block.bullets if (p := _check_bullet(b, block.entry, source))]
     return problems
+
+
+def score(requirements: list[Requirement], source: Source) -> dict[str, Any]:
+    """The agent judges, this counts: no point without a fact, and the same judgement always gives the same score."""
+    problems = []
+    support: dict[str, float] = {}
+    points = 0.0
+    for r in requirements:
+        entries = {fact: next((e.id for e in source.entries.values() if fact in e.facts), None) for fact in r.facts}
+        if unknown := [fact for fact, entry in entries.items() if entry is None]:
+            problems.append(Problem(where=r.ask[:60], problem=f"no such fact: {', '.join(unknown)}"))
+        elif r.fit != "missing" and not r.facts:
+            problems.append(Problem(where=r.ask[:60], problem="cite the facts that prove it, or mark it missing"))
+        elif r.fit != "missing":
+            value = 1.0 if r.fit == "met" else 0.5
+            points += value
+            for entry in set(entries.values()):
+                support[entry] = support.get(entry, 0) + value
+    if problems:
+        return {"ok": False, "problems": [p.model_dump(exclude_defaults=True) for p in problems]}
+    return {
+        "ok": True,
+        "score": round(100 * points / len(requirements)),
+        "gaps": [r.ask for r in requirements if r.fit == "missing"],
+        "put_first": sorted(support, key=lambda entry: -support[entry]),
+    }
 
 
 def _check_bullet(bullet: Bullet, entry_id: str, source: Source) -> Problem | None:

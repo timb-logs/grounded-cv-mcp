@@ -32,7 +32,12 @@ def test_annotations():
             return (await client.list_tools()).tools
 
     read_only = {t.name: t.annotations.read_only_hint for t in asyncio.run(run())}
-    assert read_only == {"get_source": True, "check_cv": True, "render_cv": False}
+    assert read_only == {
+        "get_source": True,
+        "score_job": True,
+        "check_cv": True,
+        "render_cv": False,
+    }
 
 
 def test_pdf_has_the_contact_details_and_the_reply_does_not(output):
@@ -74,3 +79,19 @@ def test_demo_over_stdio(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert printed.count("refused  ") == 5 and "received: 0" in printed
     assert len(list(tmp_path.glob("*.pdf"))) == 1
+
+
+def test_score_needs_facts():
+    def ask(fit, *facts):
+        return {"ask": f"{fit} {facts}", "fit": fit, "facts": list(facts)}
+
+    good = call("score_job", requirements=[ask("met", "e2.2", "ed1.1"), ask("partly", "ed1.1"), ask("missing")])
+    assert good.structured_content == {
+        "ok": True,
+        "score": 50,
+        "gaps": ["missing ()"],
+        "put_first": ["ed1", "e2"],
+    }
+    bad = call("score_job", requirements=[ask("met"), ask("met", "e9.9")]).structured_content
+    assert not bad["ok"] and len(bad["problems"]) == 2
+    assert call("score_job", requirements=[ask("excellent", "e2.2")]).is_error

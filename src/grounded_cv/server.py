@@ -13,7 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
 from pydantic import Field
 
-from grounded_cv.checks import Block, check
+from grounded_cv.checks import Block, Requirement, check, score
 from grounded_cv.render import render
 from grounded_cv.source import Profile, Source, SourceError
 
@@ -55,6 +55,14 @@ def create_server() -> MCPServer:
                 for e in source.entries.values()
             ]
         }
+
+    @server.tool(annotations=ToolAnnotations(title="Score a job ad", read_only_hint=True, open_world_hint=False))
+    def score_job(requirements: Annotated[list[Requirement], Field(min_length=1, max_length=30)]) -> dict[str, Any]:
+        """Score how well the user fits a job ad. List each requirement of the ad with your judgement and the facts that
+        prove it. A requirement counted as met or partly met without an existing fact is refused. Return the score out
+        of 100, the gaps, and the entries to put first on the CV."""
+        source, _ = load()
+        return score(requirements, source)
 
     @server.tool(annotations=ToolAnnotations(title="Check a CV draft", read_only_hint=True, open_world_hint=False))
     def check_cv(draft: Draft) -> dict[str, Any]:

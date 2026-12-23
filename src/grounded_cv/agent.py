@@ -24,11 +24,12 @@ from mcp.client.stdio import stdio_client
 from grounded_cv.demo import BOLD, GREEN, OFF, RED
 from grounded_cv.server import EXAMPLE
 
-SYSTEM = """You tailor a CV to one job ad, using the tools.
+SYSTEM = """You tailor a CV to one job ad, using the tools. Nobody can answer questions: do every step yourself.
 
 1. Call get_source to read the facts. They are the only thing you know about this person.
-2. Choose the entries and facts that matter for this job, most relevant first, and leave out the rest.
-3. Rewrite each chosen fact for this job, in one short line that starts with a verb. Add nothing it does not say.
+2. Call score_job with each requirement of the ad and the facts that prove it.
+3. Write the draft: the entries that matter for this job, most relevant first. Rewrite each chosen fact in one short \
+line that starts with a verb. Add nothing the fact does not say.
 4. Call check_cv, fix every problem it reports, then call render_cv.
 
 If the ad asks for something the facts do not show, leave it out: the person will see the gap.
@@ -101,7 +102,7 @@ async def run_agent(model_client, server: Client, model: str, ad: str, limits: L
             output, is_error = await _call(server, names, call.name, call.input)
             run.steps.append({"tool": call.name, "input": call.input, "output": output, "error": is_error})
             content = json.dumps(output, ensure_ascii=False)
-            if call.name != "get_source" and not is_error and not output["ok"]:
+            if call.name in ("check_cv", "render_cv") and not is_error and not output["ok"]:
                 draft = json.dumps(call.input, sort_keys=True)
                 if draft in refused:
                     content += f"\n{REPEATED}"
@@ -147,6 +148,8 @@ def show(run: Run) -> None:
             print(f"   {RED}error{OFF}  {output[:200]}")
         elif step["tool"] == "get_source":
             print(f"   {len(output['entries'])} entries, no contact details")
+        elif output["ok"] and step["tool"] == "score_job":
+            print(f"   {output['score']}/100, gaps: {'; '.join(output['gaps']) or 'none'}")
         elif output["ok"]:
             print(f"   {GREEN}ok{OFF}  {output.get('file', '')}")
         else:
