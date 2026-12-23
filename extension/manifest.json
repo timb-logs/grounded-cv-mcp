@@ -1,0 +1,35 @@
+{
+  "manifest_version": "0.4",
+  "name": "grounded-cv",
+  "display_name": "Grounded CV",
+  "version": "0.2.0",
+  "description": "Your agent scores a job ad and writes a one-page CV for it. Invented numbers, names, tools and credentials are refused.",
+  "long_description": "Install it, open a new conversation, paste a job ad and write: **Tailor a CV to this ad with Grounded CV**.\n\nA fictional candidate is loaded, so you can leave the form empty. To use your own CV, paste it in the conversation and fill in the form: those details are added to the PDF on this computer and this extension does not send them to the model.\n\nPDFs are saved in the `Grounded CV` folder of your home folder.",
+  "author": {"name": "timb-logs", "url": "https://github.com/timb-logs/grounded-cv-mcp"},
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/grounded_cv/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--no-default-groups", "--locked", "--directory", "${__dirname}", "grounded-cv"],
+      "env": {
+        "GROUNDED_CV_OUTPUT": "~/Grounded CV",
+        "GROUNDED_CV_NAME": "${user_config.name}",
+        "GROUNDED_CV_EMAIL": "${user_config.email}",
+        "GROUNDED_CV_PHONE": "${user_config.phone}",
+        "GROUNDED_CV_CITY": "${user_config.city}"
+      }
+    }
+  },
+  "user_config": {
+    "name": {"type": "string", "title": "Name", "description": "Leave everything empty to try with the fictional candidate.", "required": false, "default": ""},
+    "email": {"type": "string", "title": "Email", "description": "Needed if you give a name.", "required": false, "default": ""},
+    "phone": {"type": "string", "title": "Phone", "description": "Optional.", "required": false, "default": ""},
+    "city": {"type": "string", "title": "City", "description": "Optional.", "required": false, "default": ""}
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "compatibility": {"platforms": ["darwin", "win32"], "runtimes": {"python": ">=3.11"}}
+}
