@@ -8,6 +8,7 @@
   --mark: #ffe45c;
   --mark-ink: #17212b;
   --accent: #1b4f8f;
+  --bad: #b3261e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -18,6 +19,7 @@
     --line: #38454f;
     --mark: #e8c93a;
     --accent: #8dbcf5;
+    --bad: #ff9d94;
   }
 }
 * {
@@ -275,6 +277,81 @@ mark {
   font-size: 13px;
 }
 #asks .missing {
+  font-weight: 600;
+}
+#agent {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  max-width: 860px;
+}
+#agent h2 {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+#agent pre {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  font: 13px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#agent summary {
+  cursor: pointer;
+  color: var(--soft);
+}
+#steps {
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+#steps > li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 22px 44px;
+  overflow-wrap: anywhere;
+}
+#steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  text-align: right;
+  font-weight: 600;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+#steps h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+#steps code {
+  font: 13px/1.5 ui-monospace, monospace;
+}
+#steps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#steps ul li {
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+#steps ul li.refused {
+  border-color: var(--bad);
+}
+#steps small {
+  display: block;
+  color: var(--soft);
+  font-size: 13px;
+}
+#steps del {
+  color: var(--bad);
   font-weight: 600;
 }
 footer {

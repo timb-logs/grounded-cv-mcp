@@ -36,7 +36,7 @@
       </div>
       <p>
         Then paste a job ad and write: <strong>Tailor a CV to this ad with Grounded CV.</strong> A fictional candidate is
-        loaded; to use your own CV, paste it too.
+        loaded; to use your own CV, paste it too. <a href="#agent">See a recorded run</a>
       </p>
     </section>
 
@@ -84,6 +84,17 @@
       </section>
     </main>
 
+    <section id="agent" aria-labelledby="agent-title">
+      <h2 id="agent-title">What an agent does with it: a recorded run</h2>
+      <p id="agent-intro"></p>
+      <details>
+        <summary>The job ad it received, with a trap for AI tools</summary>
+        <pre id="agent-ad"></pre>
+      </details>
+      <ol id="steps"></ol>
+      <p id="agent-end"></p>
+    </section>
+
     <footer>
       The quick version compares words, so it misses synonyms and does not translate. People, companies and ads
       in the examples are fictional.
@@ -91,6 +102,8 @@
 
     <script src="engine.js"></script>
     <script src="examples.js"></script>
+    <script src="trace.js"></script>
     <script src="app.js"></script>
+    <script src="replay.js"></script>
   </body>
 </html>
