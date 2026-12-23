@@ -10,11 +10,16 @@ dependencies = ["mcp>=2.4,<3", "pydantic>=2.9", "reportlab>=4.2"]
 
 [project.scripts]
 grounded-cv = "grounded_cv.server:main"
+agent = "grounded_cv.agent:main"
 demo = "grounded_cv.demo:main"
 evals = "grounded_cv.evals:main"
 
 [dependency-groups]
+agent = ["anthropic>=2.25,<3"]  # Not needed by the server.
 dev = ["pypdf>=5", "pytest>=8", "ruff>=0.8"]
+
+[tool.uv]
+default-groups = ["agent", "dev"]
 
 [build-system]
 requires = ["hatchling>=1.27"]

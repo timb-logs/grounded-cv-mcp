@@ -1,0 +1,103 @@
+import asyncio
+import json
+from types import SimpleNamespace as Obj
+
+import pytest
+from anthropic.types.beta import BetaMessage
+from mcp.client import Client
+
+from grounded_cv.agent import NUDGE, REPEATED, Limits, run_agent
+from grounded_cv.server import EXAMPLE, create_server
+from grounded_cv.source import Profile
+
+GOOD = json.loads((EXAMPLE / "draft.json").read_text(encoding="utf-8"))
+BAD = json.loads(json.dumps(GOOD))
+BAD[0]["bullets"][0]["text"] = "Supported 25 ITIL users"
+READ = ("get_source", {})
+
+
+@pytest.fixture(autouse=True)
+def output(tmp_path, monkeypatch):
+    monkeypatch.setenv("GROUNDED_CV_OUTPUT", str(tmp_path / "output"))
+    return tmp_path / "output"
+
+
+def message(turn, stop=None) -> BetaMessage:
+    """`turn` is what the model does: a sentence, or a list of (tool, arguments)."""
+    if isinstance(turn, str):
+        content, reason = [{"type": "text", "text": turn}], "end_turn"
+    else:
+        content = [{"type": "tool_use", "id": f"t{i}", "name": n, "input": a} for i, (n, a) in enumerate(turn)]
+        reason = "tool_use"
+    return BetaMessage.model_validate(
+        {
+            "id": "m",
+            "type": "message",
+            "role": "assistant",
+            "model": "fake",
+            "content": content,
+            "stop_reason": stop or reason,
+            "usage": {"input_tokens": 10, "output_tokens": 100},
+        }
+    )
+
+
+def play(*turns, limits=None, stop=None):
+    """Run the loop on a scripted model. The last turn repeats for ever. Return the run and what the model was sent."""
+    sent = []
+
+    async def create(**request):
+        sent.append(list(request["messages"]))
+        return message(turns[min(len(sent), len(turns)) - 1], stop)
+
+    async def go():
+        async with Client(create_server()) as server:
+            model = Obj(beta=Obj(messages=Obj(create=create)))
+            return await run_agent(model, server, "fake", "An ad", limits)
+
+    return asyncio.run(go()), sent
+
+
+def test_refused_then_corrected(output):
+    run, sent = play([READ], [("check_cv", {"draft": BAD})], [("render_cv", {"draft": GOOD})])
+    assert run.outcome == "written" and len(list(output.iterdir())) == 1
+    assert run.steps[1]["output"]["problems"][0]["unsupported"] == ["ITIL"]
+    assert "ITIL" in sent[2][-1]["content"][0]["content"]
+    assert run.output_tokens == 300
+
+
+def test_no_contact_details_reach_the_model_or_the_trace():
+    run, sent = play([READ], [("render_cv", {"draft": GOOD})])
+    profile = Profile.load(EXAMPLE / "profile.toml")
+    for value in (profile.name, profile.email, profile.phone):
+        assert value not in repr(sent) + json.dumps(run.to_dict())
+
+
+def test_the_model_cannot_declare_itself_done(output):
+    run, sent = play("The CV is ready!")
+    assert run.outcome == "stopped: the model gave up" and len(sent) == 3
+    assert sent[1][-1]["content"][0]["text"] == NUDGE
+    assert not output.exists()
+
+
+def test_turn_limit_and_repeated_draft():
+    run, sent = play([("render_cv", {"draft": BAD})], limits=Limits(turns=4))
+    assert run.outcome == "stopped: turn limit" and len(sent) == 4
+    assert REPEATED not in sent[1][-1]["content"][0]["content"]
+    assert REPEATED in sent[2][-1]["content"][0]["content"]
+
+
+def test_token_budget():
+    run, sent = play([READ], limits=Limits(output_tokens=150))
+    assert run.outcome == "stopped: token budget" and len(sent) == 2
+
+
+def test_a_cut_off_reply_runs_no_tool(output):
+    run, _ = play([("render_cv", {"draft": GOOD})], stop="max_tokens")
+    assert run.outcome == "stopped: max_tokens" and not output.exists()
+
+
+def test_bad_calls_come_back_as_errors():
+    run, sent = play([("delete_cv", {}), ("check_cv", {"draft": "nonsense"})], [("render_cv", {"draft": GOOD})])
+    assert run.outcome == "written"
+    assert [r["is_error"] for r in sent[1][-1]["content"]] == [True, True]
