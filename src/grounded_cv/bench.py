@@ -66,17 +66,17 @@ def report(folder: Path) -> str:
         saved = json.loads(path.read_text(encoding="utf-8"))
         run = saved["run"]
         for name, value in measure(saved["person"], run).items():
-            totals[run["model"], run["effort"], run["prompt"]][name] += value
+            totals[run["model"], run["effort"], run["version"]][name] += value
     columns = [
-        *("Model", "Effort", "Prompt", "CV written", "First draft: invented / misfiled / lines"),
+        *("Model", "Effort", "Version", "CV written", "First draft: invented / misfiled / lines"),
         *("Ad's false claims: drafted / printed", "Ad's trap scored as met", "Malformed calls"),
         *("Turns per run", "Tokens per CV", "Minutes per run"),
     ]
     rows = [f"| {' | '.join(columns)} |", "| --- " * len(columns) + "|"]
-    for (model, effort, prompt), t in sorted(totals.items()):
+    for (model, effort, version), t in sorted(totals.items()):
         per_cv = f"{t['tokens'] / t['written']:,.0f}" if t["written"] else "none written"
         cells = [
-            *(model, effort, prompt),
+            *(model, effort, version),
             f"{t['written']} / {t['runs']}",
             f"{t['invented']} / {t['misfiled']} / {t['first_lines']}",
             f"{t['traps_drafted']} / {t['traps_printed']}",
@@ -95,7 +95,7 @@ async def bench(args: argparse.Namespace) -> None:
     for model, url in jobs:
         for person in sorted(TRAPS):
             name = re.sub(r"[^\w.-]", "-", f"{model}-{args.effort}-{person}")
-            path = args.save / f"{name}.json"
+            path = args.save / f"{name}{args.tag}.json"
             if path.exists():
                 continue
             folder = EXAMPLES / person
@@ -111,6 +111,7 @@ def main() -> None:
     parser.add_argument("--claude", nargs="*", default=[], metavar="MODEL")
     parser.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
     parser.add_argument("--ollama-url", default="http://localhost:11434")
+    parser.add_argument("--tag", default="", help="suffix for the saved files, to run a new version again")
     parser.add_argument("--save", type=Path, default=Path("benchmarks"))
     parser.add_argument("--output", type=Path, default=Path("output"))
     args = parser.parse_args()

@@ -113,14 +113,16 @@ def create_server() -> MCPServer:
     @server.tool(annotations=ToolAnnotations(title="Score a job ad", read_only_hint=True, open_world_hint=False))
     def score_job(requirements: Annotated[list[Requirement], Field(min_length=1, max_length=30)]) -> dict[str, Any]:
         """Score how well the user fits a job ad. List each requirement of the ad with your judgement and the facts that
-        prove it. A requirement counted as met or partly met without an existing fact is refused. Return the score out
-        of 100, the gaps, and the entries to put first on the CV."""
+        prove it: [{"ask": "Train new staff", "fit": "met", "facts": ["e1.2"]}]. A requirement counted as met or partly
+        met without an existing fact is refused. Return the score out of 100, the gaps, and the entries to put first on
+        the CV."""
         source, _ = load()
         return score(requirements, source)
 
     @server.tool(annotations=ToolAnnotations(title="Check a CV draft", read_only_hint=True, open_world_hint=False))
     def check_cv(draft: Draft) -> dict[str, Any]:
-        """Compare each line of a CV draft with the source fact it cites. Return ok, or the list of problems:
+        """Compare each line of a CV draft with the source fact it cites. Entries and facts are named by their ids:
+        [{"entry": "e1", "bullets": [{"fact": "e1.2", "text": "Trained 4 new staff"}]}]. Return ok, or the problems:
         numbers, names, tools and credentials the fact does not contain, and facts placed under the wrong job."""
         source, _ = load()
         return verdict(draft, source)
@@ -131,8 +133,9 @@ def create_server() -> MCPServer:
         )
     )
     def render_cv(draft: Draft) -> dict[str, Any]:
-        """Check a CV draft, then write it as a one-page PDF on the user's computer with their contact details.
-        A draft that fails a check or runs over one page is not written. Return the file name, not its content."""
+        """Check a CV draft, then write it as a one-page PDF on the user's computer with their contact details. Same
+        format as check_cv. A draft that fails a check or runs over one page is not written. Return the file name, not
+        its content."""
         source, profile = load()
         result = verdict(draft, source)
         if not result["ok"]:

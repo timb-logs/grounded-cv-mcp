@@ -23,6 +23,7 @@ from mcp.client import Client
 from mcp.client.stdio import stdio_client
 from opentelemetry import trace
 
+from grounded_cv import checks, facts
 from grounded_cv.demo import BOLD, GREEN, OFF, RED
 from grounded_cv.server import EXAMPLE
 
@@ -58,7 +59,7 @@ class Run:
     model: str
     ad: str
     effort: str = ""
-    prompt: str = ""  # Changes when the instructions or the tools change, so runs are only compared like for like.
+    version: str = ""  # Changes with the instructions, the tools or the checks: runs are only compared like for like.
     turns: int = 0
     outcome: str = "stopped: turn limit"
     steps: list[dict[str, Any]] = field(default_factory=list)
@@ -75,7 +76,7 @@ async def run_agent(model_client, server: Client, model: str, ad: str, limits: L
     with tracer.start_as_current_span("invoke_agent grounded-cv") as span:
         span.set_attributes({"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "grounded-cv"})
         run = await _loop(model_client, server, model, ad, limits or Limits(), options)
-        span.set_attributes({"grounded_cv.outcome": run.outcome, "grounded_cv.prompt": run.prompt})
+        span.set_attributes({"grounded_cv.outcome": run.outcome, "grounded_cv.version": run.version})
         return run
 
 
@@ -87,7 +88,12 @@ async def _loop(model_client, server: Client, model: str, ad: str, limits: Limit
         for t in (await server.list_tools()).tools
         if t.name != "load_cv"  # The person is already loaded.
     ]
-    run.prompt = hashlib.sha256((SYSTEM + json.dumps(tools, sort_keys=True)).encode()).hexdigest()[:8]
+    parts = (
+        SYSTEM
+        + json.dumps(tools, sort_keys=True)
+        + "".join(Path(m.__file__).read_text("utf-8") for m in (checks, facts))
+    )
+    run.version = hashlib.sha256(parts.encode()).hexdigest()[:8]
     names = {tool["name"] for tool in tools}
     messages: list[dict[str, Any]] = [{"role": "user", "content": f"<job_ad>\n{ad}\n</job_ad>"}]
     refused: set[str] = set()

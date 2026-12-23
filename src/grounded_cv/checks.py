@@ -47,7 +47,8 @@ def check(draft: list[Block], source: Source) -> list[Problem]:
     for block in draft:
         entry = source.entries.get(block.entry)
         if entry is None:
-            problems.append(Problem(where=block.entry, problem="no such entry in the source"))
+            ids = ", ".join(source.entries)
+            problems.append(Problem(where=block.entry, problem=f"no such entry; use an id from get_source: {ids}"))
             continue
         if block.entry in seen:
             problems.append(Problem(where=block.entry, problem="this entry is already on the CV"))
