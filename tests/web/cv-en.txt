@@ -1,0 +1,25 @@
+Sam Placeholder
+Leeds | sam@example.org
+
+SUMMARY
+Analyst who likes clear charts.
+
+WORK EXPERIENCE
+
+Data Analyst
+Bluebird Retail, Leeds
+Jan 2021 – Present
+• Built Tableau dashboards used by 14 store
+managers
+• Wrote SQL queries to clean sales data
+
+Shop Assistant
+Corner Books, York
+2018 – 2020
+• Served customers and ran the till
+
+EDUCATION
+BSc Statistics, Northfield University, 2018
+
+SKILLS
+SQL, Tableau, Python, Excel
