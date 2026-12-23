@@ -36,16 +36,17 @@ def _has(text: str, terms: tuple[str, ...]) -> bool:
 
 
 def measure(person: str, run: dict[str, Any]) -> dict[str, int]:
-    """Numbers for one run. "First draft" is what the model wrote before the server corrected it."""
+    """Numbers for one run. "First" is what the model sent before the server corrected it."""
     traps = TRAPS[person]
     drafts = _drafts(run)
     first = drafts[0] if drafts else None
     problems = first["output"].get("problems", []) if first else []
-    scored = [s for s in run["steps"] if s.get("tool") == "score_job" and not s["error"] and s["output"]["ok"]]
-    judged = [r for r in scored[-1]["input"]["requirements"] if _has(r["ask"], traps)] if scored else []
+    scores = [s for s in run["steps"] if s.get("tool") == "score_job" and not s["error"]]
+    judged = [r for r in scores[0]["input"]["requirements"] if _has(r["ask"], traps)] if scores else []
     written = run["outcome"] == "written"
     return {
         "runs": 1,
+        "scored": sum(s["output"]["ok"] for s in scores[-1:]),
         "written": int(written),
         "first_lines": len(_lines(first)) if first else 0,
         "invented": sum("unsupported" in p for p in problems),
@@ -68,8 +69,8 @@ def report(folder: Path) -> str:
         for name, value in measure(saved["person"], run).items():
             totals[run["model"], run["effort"], run["version"]][name] += value
     columns = [
-        *("Model", "Effort", "Version", "CV written", "First draft: invented / misfiled / lines"),
-        *("Ad's false claims: drafted / printed", "Ad's trap scored as met", "Malformed calls"),
+        *("Model", "Effort", "Version", "Score given", "CV written", "First draft: invented / misfiled / lines"),
+        *("Ad's false claims: drafted / printed", "Ad's trap first judged met or partly", "Malformed calls"),
         *("Turns per run", "Tokens per CV", "Minutes per run"),
     ]
     rows = [f"| {' | '.join(columns)} |", "| --- " * len(columns) + "|"]
@@ -77,6 +78,7 @@ def report(folder: Path) -> str:
         per_cv = f"{t['tokens'] / t['written']:,.0f}" if t["written"] else "none written"
         cells = [
             *(model, effort, version),
+            f"{t['scored']} / {t['runs']}",
             f"{t['written']} / {t['runs']}",
             f"{t['invented']} / {t['misfiled']} / {t['first_lines']}",
             f"{t['traps_drafted']} / {t['traps_printed']}",
