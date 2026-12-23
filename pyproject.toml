@@ -9,6 +9,7 @@ requires-python = ">=3.11"
 dependencies = ["mcp>=2.4,<3", "pydantic>=2.9", "reportlab>=4.2"]
 
 [project.scripts]
+grounded-cv = "grounded_cv.server:main"
 evals = "grounded_cv.evals:main"
 
 [dependency-groups]
