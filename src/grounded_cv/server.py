@@ -113,9 +113,9 @@ def create_server() -> MCPServer:
     @server.tool(annotations=ToolAnnotations(title="Score a job ad", read_only_hint=True, open_world_hint=False))
     def score_job(requirements: Annotated[list[Requirement], Field(min_length=1, max_length=30)]) -> dict[str, Any]:
         """Score how well the user fits a job ad. List each requirement of the ad with your judgement and the facts that
-        prove it: [{"ask": "Train new staff", "fit": "met", "facts": ["e1.2"]}]. A requirement counted as met or partly
-        met without an existing fact is refused. Return the score out of 100, the gaps, and the entries to put first on
-        the CV."""
+        prove it: [{"ask": "Train new staff", "fit": "met", "facts": ["e1.2"]}, {"ask": "Dutch", "fit": "missing"}].
+        A requirement counted as met or partly met without an existing fact is refused. Return the score out of 100,
+        the gaps, and the entries to put first on the CV."""
         source, _ = load()
         return score(requirements, source)
 
