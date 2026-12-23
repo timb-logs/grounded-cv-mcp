@@ -8,6 +8,9 @@ license-files = ["LICENSE.md"]
 requires-python = ">=3.11"
 dependencies = ["mcp>=2.4,<3", "pydantic>=2.9", "reportlab>=4.2"]
 
+[project.scripts]
+evals = "grounded_cv.evals:main"
+
 [dependency-groups]
 dev = ["pypdf>=5", "pytest>=8", "ruff>=0.8"]
 
