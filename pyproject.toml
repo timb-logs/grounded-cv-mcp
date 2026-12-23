@@ -1,6 +1,6 @@
 [project]
 name = "grounded-cv-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "An MCP server that lets an AI agent write a CV but not invent facts, and never shows it your contact details."
 readme = "README.md"
 license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
@@ -31,3 +31,6 @@ lint.select = ["E", "F", "I", "B", "UP"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/grounded_cv"]
+
+[tool.hatch.build.targets.wheel.force-include]
+examples = "grounded_cv/examples"

@@ -73,6 +73,7 @@ async def run_agent(model_client, server: Client, model: str, ad: str, limits: L
     tools = [
         {"name": t.name, "description": t.description, "input_schema": t.input_schema}
         for t in (await server.list_tools()).tools
+        if t.name != "load_cv"  # The person is already loaded.
     ]
     run.prompt = hashlib.sha256((SYSTEM + json.dumps(tools, sort_keys=True)).encode()).hexdigest()[:8]
     names = {tool["name"] for tool in tools}

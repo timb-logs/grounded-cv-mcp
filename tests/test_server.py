@@ -33,6 +33,7 @@ def test_annotations():
 
     read_only = {t.name: t.annotations.read_only_hint for t in asyncio.run(run())}
     assert read_only == {
+        "load_cv": False,
         "get_source": True,
         "score_job": True,
         "check_cv": True,
@@ -95,3 +96,36 @@ def test_score_needs_facts():
     bad = call("score_job", requirements=[ask("met"), ask("met", "e9.9")]).structured_content
     assert not bad["ok"] and len(bad["problems"]) == 2
     assert call("score_job", requirements=[ask("excellent", "e2.2")]).is_error
+
+
+OWN = """## Experience
+### Acme | Welder | Leeds | 2019–2024
+- Welded 40 frames a week. Call Sam Placeholder on +44 113 496 0000.
+"""
+
+
+def test_own_cv_and_form_details(output, monkeypatch):
+    monkeypatch.setenv("GROUNDED_CV_NAME", "Sam Placeholder")
+    monkeypatch.setenv("GROUNDED_CV_EMAIL", "sam@example.org")
+
+    async def run():
+        async with Client(create_server()) as client:
+            broken = await client.call_tool("load_cv", {"markdown": "Acme, welder"})
+            loaded = await client.call_tool("load_cv", {"markdown": OWN})
+            again = await client.call_tool("load_cv", {"markdown": OWN.replace("40", "400")})
+            source = await client.call_tool("get_source", {})
+            draft = [{"entry": "e1", "bullets": [{"fact": "e1.1", "text": "Welded 40 frames a week"}]}]
+            done = await client.call_tool("render_cv", {"draft": draft})
+            return broken, loaded, again, source, done
+
+    broken, loaded, again, source, done = asyncio.run(run())
+    assert broken.is_error and again.is_error
+    assert loaded.structured_content == {"ok": True, "entries": 1, "facts": 1, "note": ""}
+    facts = source.model_dump_json()
+    assert "40 frames" in facts and "Placeholder" not in facts and "496" not in facts
+    assert done.structured_content["ok"]
+    assert "Sam Placeholder" in PdfReader(next(output.iterdir())).pages[0].extract_text()
+
+
+def test_a_pasted_cv_stays_in_its_session():
+    assert "Canal Bistro" in call("get_source").model_dump_json()

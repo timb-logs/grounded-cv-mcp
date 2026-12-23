@@ -1,5 +1,6 @@
 """The two files the user writes: the career source (shown to the agent) and the contact profile (never shown)."""
 
+import os
 import re
 import tomllib
 from dataclasses import dataclass, fields
@@ -28,6 +29,16 @@ class Profile:
         if missing := [f for f in ("name", "email") if not data.get(f)]:
             raise SourceError(f"{path.name}: missing {', '.join(missing)}")
         return cls(**{f.name: str(data.get(f.name, "")) for f in fields(cls)})
+
+    @classmethod
+    def from_env(cls) -> "Profile | None":
+        """The details typed in the extension's form, or None when it was left empty."""
+        values = {f.name: os.environ.get(f"GROUNDED_CV_{f.name.upper()}", "").strip() for f in fields(cls)}
+        if not values["name"]:
+            return None
+        if not values["email"]:
+            raise SourceError("the form has a name but no email")
+        return cls(**values)
 
     def mask(self, text: str) -> str:
         """Replace contact details with markers. The city stays: "Lyon" in a job line is not a leak."""
