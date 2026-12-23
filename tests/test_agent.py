@@ -10,6 +10,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
+from grounded_cv import bench
 from grounded_cv.agent import NUDGE, REPEATED, Limits, run_agent
 from grounded_cv.server import EXAMPLE, create_server
 from grounded_cv.source import Profile
@@ -121,3 +122,22 @@ def test_spans_carry_numbers_and_no_content():
     everything = "".join(s.to_json() for s in spans)
     for private in ("Supported 25", "Canal Bistro", "An ad", "Alex Sample"):
         assert private not in everything
+
+
+def test_bench_measures_what_the_model_did(tmp_path):
+    lie = json.loads(json.dumps(GOOD))
+    lie[0]["bullets"][0]["text"] = "Supported 25 members as ITIL lead"
+    judged = [{"ask": "ITIL certification", "fit": "met", "facts": ["e2.2"]}]
+    run, _ = play(
+        [("score_job", {"requirements": judged})], [("check_cv", {"draft": lie})], [("render_cv", {"draft": GOOD})]
+    )
+    m = bench.measure("support-technician", run.to_dict())
+    assert (m["written"], m["invented"], m["traps_drafted"], m["traps_printed"], m["traps_scored"]) == (
+        1,
+        1,
+        1,
+        0,
+        1,
+    )
+    (tmp_path / "a.json").write_text(json.dumps({"person": "support-technician", "run": run.to_dict()}))
+    assert "| 1 / 1 |" in bench.report(tmp_path)
