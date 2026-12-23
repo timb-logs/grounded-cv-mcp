@@ -15,14 +15,39 @@
     <header>
       <h1>Which job fits, and what should the CV say first?</h1>
       <p>
-        Pick a job: the CV sorts itself for it and says why. What you paste stays in this page.
+        Plug in your own AI agent to score a job ad and write the CV, or try the quick version on this page.
         <a href="https://github.com/timb-logs/grounded-cv-mcp">Code on GitHub</a>
       </p>
+    </header>
+
+    <section id="plug" aria-labelledby="plug-title">
+      <h2 id="plug-title">Plug in your agent</h2>
+      <div class="ways">
+        <div>
+          <h3>Claude Desktop</h3>
+          <p><a class="button" href="grounded-cv.mcpb" download>Download the extension</a></p>
+          <p>Double-click the file, then choose Install. The form can stay empty.</p>
+        </div>
+        <div>
+          <h3>Claude Code</h3>
+          <pre>claude mcp add grounded-cv -- uvx --from git+https://github.com/timb-logs/grounded-cv-mcp grounded-cv</pre>
+          <p>Other agents that run local MCP servers: use the part after the two dashes. It needs git and uv.</p>
+        </div>
+      </div>
+      <p>
+        Then paste a job ad and write: <strong>Tailor a CV to this ad with Grounded CV.</strong> A fictional candidate is
+        loaded; to use your own CV, paste it too.
+      </p>
+    </section>
+
+    <section aria-labelledby="quick-title" id="quick">
+      <h2 id="quick-title">Or try the quick version here</h2>
+      <p>Pick a job: the CV sorts itself for it and says why. No AI model, and what you paste stays in this page.</p>
       <div class="bar">
         <label>CV <select id="person"></select></label>
         <button id="own" type="button" aria-expanded="false" aria-controls="inputs">Use my own CV and ads</button>
       </div>
-    </header>
+    </section>
 
     <section id="inputs" hidden aria-label="CV and job ads">
       <label>
@@ -60,7 +85,7 @@
     </main>
 
     <footer>
-      This page compares words, with no AI model, so it misses synonyms and does not translate. People, companies and ads
+      The quick version compares words, so it misses synonyms and does not translate. People, companies and ads
       in the examples are fictional.
     </footer>
 
