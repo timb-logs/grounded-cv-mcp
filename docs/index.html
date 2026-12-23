@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Job ads ranked, CV sorted</title>
+    <meta name="description" content="Paste a CV and job ads: see which job fits and which experience to put first." />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Which job fits, and what should the CV say first?</h1>
+      <p>
+        Pick a job: the CV sorts itself for it and says why. What you paste stays in this page.
+        <a href="https://github.com/timb-logs/grounded-cv-mcp">Code on GitHub</a>
+      </p>
+      <div class="bar">
+        <label>CV <select id="person"></select></label>
+        <button id="own" type="button" aria-expanded="false" aria-controls="inputs">Use my own CV and ads</button>
+      </div>
+    </header>
+
+    <section id="inputs" hidden aria-label="CV and job ads">
+      <label>
+        CV, pasted as text
+        <textarea id="cv" spellcheck="false"></textarea>
+      </label>
+      <label>
+        Job ads, title first, separated by a line with ---
+        <textarea id="ads" spellcheck="false"></textarea>
+      </label>
+    </section>
+
+    <main>
+      <section aria-labelledby="jobs-title">
+        <h2 id="jobs-title">Jobs, best fit first</h2>
+        <div class="criteria">
+          <label>Places <input id="places" autocomplete="off" placeholder="any" /></label>
+          <label>Good to have <input id="wanted" autocomplete="off" placeholder="permanent, training" /></label>
+          <label>Never <input id="excluded" autocomplete="off" placeholder="night shifts" /></label>
+        </div>
+        <ol id="jobs"></ol>
+      </section>
+
+      <section aria-labelledby="cv-title">
+        <h2 id="cv-title">CV for this job</h2>
+        <p id="notice" role="status"></p>
+        <div id="paper"></div>
+      </section>
+
+      <section aria-labelledby="asks-title">
+        <h2 id="asks-title">What the ad asks</h2>
+        <p id="sum"></p>
+        <ul id="asks"></ul>
+      </section>
+    </main>
+
+    <footer>
+      This page compares words, with no AI model, so it misses synonyms and does not translate. People, companies and ads
+      in the examples are fictional.
+    </footer>
+
+    <script src="engine.js"></script>
+    <script src="examples.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
