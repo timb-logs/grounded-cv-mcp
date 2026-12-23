@@ -5,6 +5,7 @@ import pytest
 from mcp.client import Client
 from pypdf import PdfReader
 
+from grounded_cv import demo
 from grounded_cv.server import EXAMPLE, create_server
 from grounded_cv.source import Profile
 
@@ -66,3 +67,10 @@ def test_broken_profile_is_reported_without_its_content(tmp_path, monkeypatch):
     monkeypatch.setenv("GROUNDED_CV_PROFILE", str(path))
     reply = call("get_source")
     assert reply.is_error and "secret" not in reply.model_dump_json()
+
+
+def test_demo_over_stdio(tmp_path, capsys):
+    asyncio.run(demo.play(tmp_path))
+    printed = capsys.readouterr().out
+    assert printed.count("refused  ") == 5 and "received: 0" in printed
+    assert len(list(tmp_path.glob("*.pdf"))) == 1

@@ -10,6 +10,7 @@ dependencies = ["mcp>=2.4,<3", "pydantic>=2.9", "reportlab>=4.2"]
 
 [project.scripts]
 grounded-cv = "grounded_cv.server:main"
+demo = "grounded_cv.demo:main"
 evals = "grounded_cv.evals:main"
 
 [dependency-groups]
