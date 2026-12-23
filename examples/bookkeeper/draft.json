@@ -1,0 +1,12 @@
+[
+  {"entry": "e1", "bullets": [
+    {"fact": "e1.2", "text": "Replaced the paper cash book with a shared spreadsheet; month-end close now takes 3 days"},
+    {"fact": "e1.1", "text": "Kept accounts for 210 members and presented the budget to the general assembly"}]},
+  {"entry": "e2", "bullets": []},
+  {"entry": "e3", "bullets": [
+    {"fact": "e3.1", "text": "Handled 450 supplier invoices a month in Sage"},
+    {"fact": "e3.2", "text": "Resolved 38 supplier disputes in 2018"},
+    {"fact": "e3.3", "text": "Prepared audit files across 6 financial years"}]},
+  {"entry": "ed1", "bullets": [{"fact": "ed1.1", "text": "Accounting and management"}]},
+  {"entry": "s1", "bullets": [{"fact": "s1.1", "text": "Supplier invoices, reconciliation, month-end close, Sage, Excel"}]}
+]

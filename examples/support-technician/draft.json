@@ -1,0 +1,13 @@
+[
+  {"entry": "e2", "bullets": [
+    {"fact": "e2.1", "text": "Supported 25 members with email and online forms"},
+    {"fact": "e2.2", "text": "Turned recurring questions into 9 one-page guides"}]},
+  {"entry": "e1", "bullets": [
+    {"fact": "e1.2", "text": "Cut drinks losses by 18% in one year by rebuilding stock tracking in Excel"},
+    {"fact": "e1.3", "text": "Trained 11 seasonal staff on the till and guest welcome"},
+    {"fact": "e1.1", "text": "Managed 8 waiters and their weekly rota"}]},
+  {"entry": "ed1", "bullets": [
+    {"fact": "ed1.1", "text": "Covered Windows diagnostics, ticket handling in GLPI and Active Directory accounts"}]},
+  {"entry": "s1", "bullets": [{"fact": "s1.1", "text": "Windows, GLPI, Active Directory, clear written guides"}]},
+  {"entry": "s2", "bullets": [{"fact": "s2.1", "text": "French native, English B2"}]}
+]

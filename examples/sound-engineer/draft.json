@@ -1,0 +1,11 @@
+[
+  {"entry": "e1", "bullets": [
+    {"fact": "e1.3", "text": "Cut stage changeovers from 35 to 20 minutes with a shared patch list"},
+    {"fact": "e1.1", "text": "Ran the main stage, capacity 3.2k, over four editions"},
+    {"fact": "e1.2", "text": "Led 5 technicians through load-in and load-out"}]},
+  {"entry": "e2", "bullets": [
+    {"fact": "e2.1", "text": "Welcomed 46 touring companies, from technical rider to load-out"},
+    {"fact": "e2.2", "text": "Built and ran show cues in QLab"}]},
+  {"entry": "ed1", "bullets": [{"fact": "ed1.1", "text": "Studied live sound and acoustics"}]},
+  {"entry": "s1", "bullets": [{"fact": "s1.1", "text": "Digital consoles, wireless systems, QLab, Pro Tools"}]}
+]
